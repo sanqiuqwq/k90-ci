@@ -56,7 +56,7 @@ static UIImage *DOResizedImage(UIImage *image, CGSize size)
 - (void)rebuildContent
 {
     [self prepareRebuild];
-    [self addTitle:@"Tweaks"];
+    [self addTitle:@"插件"];
 
     UIImageSymbolConfiguration *iconConfig = [DOGlobalAppearance smallIconImageConfiguration];
     __weak typeof(self) weakSelf = self;
@@ -78,7 +78,7 @@ static UIImage *DOResizedImage(UIImage *image, CGSize size)
 - (void)setTweakNamed:(NSString *)name enabled:(BOOL)enable
 {
     if (!DPNameIsSafe(name)) {
-        [self showMessage:@"This tweak name cannot be moved."];
+        [self showMessage:@"这个插件名包含不支持的字符，无法切换。"];
         return;
     }
     NSString *command = nil;
@@ -98,7 +98,7 @@ static UIImage *DOResizedImage(UIImage *image, CGSize size)
         dispatch_async(dispatch_get_main_queue(), ^{
             if (status != 0) {
                 NSString *text = [reply[@"err"] length] ? reply[@"err"] : reply[@"out"];
-                [weakSelf showMessage:[NSString stringWithFormat:@"Failed (status=%d)\n%@", status, text ?: @""]];
+                [weakSelf showMessage:[NSString stringWithFormat:@"操作失败 (status=%d)\n%@", status, text ?: @""]];
             }
             [weakSelf loadTweaks];
         });
@@ -107,10 +107,10 @@ static UIImage *DOResizedImage(UIImage *image, CGSize size)
 
 - (void)showMessage:(NSString *)message
 {
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Tweaks"
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"插件"
                                                                    message:message
                                                             preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"好" style:UIAlertActionStyleDefault handler:nil]];
     [self presentViewController:alert animated:YES completion:nil];
 }
 
@@ -148,7 +148,7 @@ static UIImage *DOResizedImage(UIImage *image, CGSize size)
 - (void)rebuildContent
 {
     [self prepareRebuild];
-    [self addTitle:@"App Injection"];
+    [self addTitle:@"App 注入"];
 
     UIImageSymbolConfiguration *iconConfig = [DOGlobalAppearance smallIconImageConfiguration];
     __weak typeof(self) weakSelf = self;
@@ -205,10 +205,10 @@ static UIImage *DOResizedImage(UIImage *image, CGSize size)
             [strongSelf->_busy removeObject:bundle];
             if (status != 0) {
                 NSString *text = [reply[@"err"] length] ? reply[@"err"] : reply[@"out"];
-                UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"App Injection"
+                UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"App 注入"
                                                                                message:text ?: @""
                                                                         preferredStyle:UIAlertControllerStyleAlert];
-                [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+                [alert addAction:[UIAlertAction actionWithTitle:@"好" style:UIAlertActionStyleDefault handler:nil]];
                 [strongSelf presentViewController:alert animated:YES completion:nil];
             }
             [strongSelf loadApps];
@@ -234,7 +234,7 @@ static UIImage *DOResizedImage(UIImage *image, CGSize size)
     _names = [[K90 shared] logNames];
 
     UILabel *title = [[UILabel alloc] init];
-    title.text = @"Logs";
+    title.text = @"日志";
     title.textColor = [UIColor whiteColor];
     title.font = [UIFont systemFontOfSize:22 weight:UIFontWeightBold];
     title.translatesAutoresizingMaskIntoConstraints = NO;
@@ -298,7 +298,7 @@ static UIImage *DOResizedImage(UIImage *image, CGSize size)
         return;
     NSString *text = [[K90 shared] contentOfLog:_names[index]];
     if (![text length])
-        text = @"(empty)";
+        text = @"（暂无日志）";
     BOOL atBottom = _console.contentOffset.y + _console.bounds.size.height >= _console.contentSize.height - 24;
     _console.text = text;
     if (atBottom) {
