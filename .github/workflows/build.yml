@@ -31,6 +31,8 @@ jobs:
           {
             clang -target arm64-apple-ios16.0 -isysroot "$SDK" \
               -dynamiclib -fuse-ld=lld -O2 -v \
+              -Wl,-syslibroot,"$SDK" -lSystem \
+              -Wl,-undefined,dynamic_lookup \
               -Wl,-platform_version -Wl,ios -Wl,16.0 -Wl,16.0 \
               -o out/libk90test.dylib tweak/Tweak.c
           } >> out/build.log 2>&1 || true
