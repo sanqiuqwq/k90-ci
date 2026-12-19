@@ -245,8 +245,8 @@ static BOOL DPNameIsSafe(NSString *name)
     NSString *command = nil;
     if (inject) {
         command = [NSString stringWithFormat:
-                   @"B='%@'; T=$(mktemp /var/jb/var/tmp/ents.XXXXXX); ldid -e \"$B\" > \"$T\" 2>/dev/null; /var/jb/usr/bin/k90inject \"$B\" /var/jb/usr/lib/TweakLoader.dylib && { if [ -s \"$T\" ]; then ldid -S\"$T\" \"$B\"; else ldid -S \"$B\"; fi; }; S=$?; rm -f \"$T\"; exit $S",
-                   binary];
+                   @"B='%@'; K='/var/jb/var/backups/k90tweak/%@'; mkdir -p \"$K\"; [ -f \"$K/%@.orig\" ] || cp -p \"$B\" \"$K/%@.orig\"; T=$(mktemp /var/jb/var/tmp/ents.XXXXXX); ldid -e \"$B\" > \"$T\" 2>/dev/null; /var/jb/usr/bin/k90inject \"$B\" /var/jb/usr/lib/TweakLoader.dylib && { if [ -s \"$T\" ]; then ldid -S\"$T\" \"$B\"; else ldid -S \"$B\"; fi; }; S=$?; rm -f \"$T\"; exit $S",
+                   binary, bundle, app[@"exe"], app[@"exe"]];
     } else {
         command = [NSString stringWithFormat:
                    @"B='%@'; O='/var/jb/var/backups/k90tweak/%@/%@.orig'; if [ -f \"$O\" ]; then cp -p \"$O\" \"$B\" && ldid -S \"$B\"; else echo '没有找到原始二进制备份，请重装该 App 后再试'; exit 3; fi",
