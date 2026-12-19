@@ -1,0 +1,39 @@
+name: build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Build dylib
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          mkdir -p out
+          xcrun clang -dynamiclib -arch arm64 -isysroot "$SDK" \
+            -miphoneos-version-min=16.0 -fobjc-arc \
+            -framework Foundation \
+            -o out/libk90test.dylib tweak/Tweak.m
+          xcrun codesign -f -s - out/libk90test.dylib
+          file out/libk90test.dylib
+          ls -l out
+
+      - name: Package
+        run: |
+          cd out
+          zip -q k90test.zip libk90test.dylib
+          ls -l
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: k90test
+          path: out/k90test.zip
