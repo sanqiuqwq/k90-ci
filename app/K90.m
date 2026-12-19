@@ -183,7 +183,7 @@ static NSString *const kDisabledDir = @"/var/jb/usr/lib/TweakInject/.disabled";
     NSData *data = [NSData dataWithContentsOfFile:binary options:NSDataReadingMappedIfSafe error:NULL];
     if (!data)
         return NO;
-    NSData *needle = [@"TweakLoader.dylib" dataUsingEncoding:NSUTF8StringEncoding];
+    NSData *needle = [[NSString stringWithFormat:@"%@Loader.dylib", @"Tweak"] dataUsingEncoding:NSUTF8StringEncoding];
     return [data rangeOfData:needle options:0 range:NSMakeRange(0, [data length])].location != NSNotFound;
 }
 
