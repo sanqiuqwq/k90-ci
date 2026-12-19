@@ -22,7 +22,7 @@
     ]];
 
     [self addSectionWithActions:@[
-        [UIAction actionWithTitle:@"HackiOS on REDMI K90" image:[UIImage systemImageNamed:@"iphone.gen3" withConfiguration:iconConfig] identifier:@"status-device" handler:nil],
+        [UIAction actionWithTitle:@"REDMI K90 上的 HackiOS" image:[UIImage systemImageNamed:@"iphone.gen3" withConfiguration:iconConfig] identifier:@"status-device" handler:nil],
     ]];
 }
 
