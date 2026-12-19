@@ -109,7 +109,6 @@ UIImage *DPResizedImage(UIImage *image, CGSize size)
     UIView *_inner;
     UILabel *_title;
     UILabel *_sub;
-    CAShapeLayer *_spinner;
 }
 
 - (instancetype)initWithFrame:(CGRect)frame
@@ -150,15 +149,6 @@ UIImage *DPResizedImage(UIImage *image, CGSize size)
     _sub.font = [UIFont systemFontOfSize:12 weight:UIFontWeightMedium];
     [self addSubview:_sub];
 
-    _spinner = [CAShapeLayer layer];
-    _spinner.fillColor = [UIColor clearColor].CGColor;
-    _spinner.strokeColor = [UIColor colorWithWhite:1.0 alpha:0.55].CGColor;
-    _spinner.lineWidth = 3.0;
-    _spinner.strokeStart = 0.0;
-    _spinner.strokeEnd = 0.18;
-    _spinner.hidden = YES;
-    [self.layer addSublayer:_spinner];
-
     self.layer.shadowColor = DPPurple().CGColor;
     self.layer.shadowOpacity = 0.45;
     self.layer.shadowRadius = 26;
@@ -185,11 +175,8 @@ UIImage *DPResizedImage(UIImage *image, CGSize size)
     _inner.frame = CGRectInset(bounds, 17, 17);
     _inner.layer.cornerRadius = _inner.bounds.size.width / 2.0;
 
-    _title.frame = CGRectMake(10, bounds.size.height / 2.0 - 38, bounds.size.width - 20, 44);
-    _sub.frame = CGRectMake(10, bounds.size.height / 2.0 + 8, bounds.size.width - 20, 18);
-
-    _spinner.frame = bounds;
-    _spinner.path = [UIBezierPath bezierPathWithOvalInRect:CGRectInset(bounds, 40, 40)].CGPath;
+    _title.frame = CGRectMake(10, bounds.size.height / 2.0 - 38, bounds.size.width - 20, 42);
+    _sub.frame = CGRectMake(10, bounds.size.height / 2.0 + 14, bounds.size.width - 20, 18);
 
     self.layer.shadowPath = [UIBezierPath bezierPathWithOvalInRect:bounds].CGPath;
 }
@@ -244,16 +231,19 @@ UIImage *DPResizedImage(UIImage *image, CGSize size)
 - (void)setBusy:(BOOL)busy
 {
     _busy = busy;
-    _spinner.hidden = !busy;
     if (busy) {
-        CABasicAnimation *spin = [CABasicAnimation animationWithKeyPath:@"transform.rotation.z"];
-        spin.fromValue = @0.0;
-        spin.toValue = @(M_PI * 2.0);
-        spin.duration = 1.1;
-        spin.repeatCount = HUGE_VALF;
-        [_spinner addAnimation:spin forKey:@"spin"];
+        if (![_ring animationForKey:@"busy"]) {
+            CABasicAnimation *pulse = [CABasicAnimation animationWithKeyPath:@"opacity"];
+            pulse.fromValue = @0.45;
+            pulse.toValue = @1.0;
+            pulse.duration = 0.85;
+            pulse.autoreverses = YES;
+            pulse.repeatCount = HUGE_VALF;
+            [_ring addAnimation:pulse forKey:@"busy"];
+        }
     } else {
-        [_spinner removeAnimationForKey:@"spin"];
+        [_ring removeAnimationForKey:@"busy"];
+        _ring.opacity = 1.0;
     }
 }
 
@@ -324,7 +314,8 @@ UIImage *DPResizedImage(UIImage *image, CGSize size)
     self.textLabel.font = [UIFont systemFontOfSize:16 weight:UIFontWeightMedium];
     self.detailTextLabel.textColor = DPDimColor();
     self.detailTextLabel.font = [UIFont systemFontOfSize:12 weight:UIFontWeightRegular];
-    self.detailTextLabel.numberOfLines = 2;
+    self.detailTextLabel.numberOfLines = 1;
+    self.detailTextLabel.lineBreakMode = NSLineBreakByTruncatingTail;
     UIView *selected = [[UIView alloc] initWithFrame:CGRectZero];
     selected.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.06];
     self.selectedBackgroundView = selected;
