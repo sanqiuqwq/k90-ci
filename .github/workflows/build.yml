@@ -77,17 +77,35 @@ jobs:
           mkdir -p out/Dopamine.app
           {
             clang -target arm64-apple-ios16.0 -isysroot "$SDK" -fobjc-arc -fblocks -O2 -Wall \
-              -fuse-ld=lld -Iapp \
-              app/main.m app/DP.m app/K90.m app/HomeVC.m app/SettingsVC.m app/Lists.m \
+              -fuse-ld=lld \
+              -Iapp2 -Iapp2/vendor -Iapp2/vendor/ActionMenu -Iapp2/vendor/Themes -Iapp2/vendor/Transition \
+              app2/main.m \
+              app2/K90.m app2/DOEnvironmentManager.m app2/DOPreferenceManager.m app2/DOUIManager.m \
+              app2/DOMenuPageViewController.m app2/Lists.m app2/DOSettingsController.m \
+              app2/DOCreditsViewController.m \
+              app2/vendor/DOGlobalAppearance.m app2/vendor/DOHeaderView.m \
+              app2/vendor/DOJailbreakButton.m app2/vendor/DOMainViewController.m \
+              app2/vendor/DONavigationController.m app2/vendor/UIImage+Blur.m \
+              app2/vendor/ActionMenu/DOActionMenuButton.m app2/vendor/ActionMenu/DOActionMenuView.m \
+              app2/vendor/Themes/DOTheme.m app2/vendor/Themes/DOThemeManager.m \
+              app2/vendor/Transition/DOModalBackAction.m \
+              app2/vendor/Transition/DOModalTransitionPush.m \
+              app2/vendor/Transition/DOModalTransitionScale.m \
               -o out/Dopamine.app/Dopamine \
-              -framework UIKit -framework Foundation -framework QuartzCore \
+              -framework UIKit -framework Foundation -framework QuartzCore -framework CoreImage \
               -Wl,-syslibroot,"$SDK" -lSystem \
               -Wl,-undefined,dynamic_lookup \
               -Wl,-platform_version -Wl,ios -Wl,16.0 -Wl,16.0 \
               -Wl,-e,_main
-          } >> out/build.log 2>&1 || true
-          cp app/Info.plist out/Dopamine.app/
-          cp app/icons/*.png out/Dopamine.app/
+          } >> out/build.log 2>&1
+          cp app2/Info.plist out/Dopamine.app/
+          cp app2/assets/Dopamine.png out/Dopamine.app/
+          cp app2/assets/Dopamine@2x.png out/Dopamine.app/
+          cp app2/assets/Dopamine@3x.png out/Dopamine.app/
+          cp app2/assets/Background_*.jpg out/Dopamine.app/
+          cp app2/assets/Themes.plist out/Dopamine.app/
+          cp app2/assets/en.strings out/Dopamine.app/
+          cp app2/assets/icons/*.png out/Dopamine.app/
           ls -l out/Dopamine.app | tee -a out/build.log
           chmod +x out/Dopamine.app/Dopamine
 
