@@ -77,7 +77,7 @@ jobs:
           mkdir -p out/Dopamine.app
           {
             clang -target arm64-apple-ios16.0 -isysroot "$SDK" -fobjc-arc -fblocks -O2 -Wall \
-              -Iapp \
+              -fuse-ld=lld -Iapp \
               app/main.m app/DP.m app/K90.m app/HomeVC.m app/SettingsVC.m app/Lists.m \
               -o out/Dopamine.app/Dopamine \
               -framework UIKit -framework Foundation -framework QuartzCore \
