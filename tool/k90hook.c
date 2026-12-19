@@ -1,10 +1,13 @@
 // k90hook: a real Substrate/ElleKit tweak, used to verify function hooking on arm64 HackiOS.
+#include <dlfcn.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
 
-extern void MSHookFunction(void *symbol, void *replace, void **result) __attribute__((weak));
+#define ELLEKIT_PATH "/var/jb/usr/lib/libellekit.dylib"
+
+static void (*ms_hook_function)(void *, void *, void **);
 
 static void klog(const char *fmt, ...)
 {
@@ -42,10 +45,16 @@ static ssize_t hook_write(int fd, const void *buf, size_t n)
 __attribute__((constructor)) static void k90hook_init(void)
 {
     klog("k90hook: loaded pid=%d", getpid());
-    if (!MSHookFunction) {
-        klog("k90hook: MSHookFunction missing, no hook installed");
+    void *engine = dlopen(ELLEKIT_PATH, RTLD_NOW | RTLD_GLOBAL);
+    if (engine) {
+        ms_hook_function = (void (*)(void *, void *, void **))dlsym(engine, "MSHookFunction");
+    } else {
+        klog("k90hook: dlopen %s failed: %s", ELLEKIT_PATH, dlerror());
+    }
+    if (!ms_hook_function) {
+        klog("k90hook: no MSHookFunction, hook not installed");
         return;
     }
-    MSHookFunction((void *)write, (void *)hook_write, (void **)&orig_write);
+    ms_hook_function((void *)write, (void *)hook_write, (void **)&orig_write);
     klog("k90hook: write hooked, trampoline=%p", (void *)orig_write);
 }
