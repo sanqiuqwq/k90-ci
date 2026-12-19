@@ -38,11 +38,25 @@ jobs:
           } >> out/build.log 2>&1 || true
           ls -l out | tee -a out/build.log
 
+      - name: Build k90inject
+        run: |
+          set -x
+          SDK=$(ls -d sdks/iPhoneOS*.sdk | sort -V | tail -1)
+          {
+            clang -target arm64-apple-ios16.0 -isysroot "$SDK" -O2 -fuse-ld=lld -Wall \
+              -o out/k90inject tool/k90inject.c \
+              -Wl,-syslibroot,"$SDK" -lSystem -Wl,-undefined,dynamic_lookup \
+              -Wl,-platform_version -Wl,ios -Wl,16.0 -Wl,16.0 \
+              -Wl,-e,_main
+          } >> out/build.log 2>&1 || true
+          ls -l out | tee -a out/build.log
+
       - name: Package
         if: always()
         run: |
           cd out
           [ -f libk90test.dylib ] && zip -q k90test.zip libk90test.dylib || true
+          [ -f k90inject ] && zip -q k90inject.zip k90inject || true
           ls -l
 
       - uses: actions/upload-artifact@v4
