@@ -5,33 +5,39 @@ on:
     branches: [main]
 
 jobs:
-  probe:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "ubuntu runner ok"
-      - run: uname -a
-
-  build:
-    runs-on: macos-14
-    steps:
       - uses: actions/checkout@v4
-      - name: Show toolchain
+
+      - name: Install toolchain
         run: |
-          xcodebuild -version
-          xcrun --sdk iphoneos --show-sdk-version
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld llvm
+          clang --version | head -2
+          ld.lld --version
+
+      - name: Fetch iOS SDK
+        run: |
+          git clone --depth 1 https://github.com/theos/sdks.git sdks
+          ls sdks | head -20
+
       - name: Build dylib
         run: |
-          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          SDK=$(ls -d sdks/iPhoneOS*.sdk | tail -1)
+          echo "using $SDK"
           mkdir -p out
-          xcrun clang -dynamiclib -arch arm64 -isysroot "$SDK" \
-            -miphoneos-version-min=16.0 -fobjc-arc \
-            -framework Foundation \
-            -o out/libk90test.dylib tweak/Tweak.m
-          xcrun codesign -f -s - out/libk90test.dylib
+          clang -target arm64-apple-ios16.0 -isysroot "$SDK" \
+            -dynamiclib -fuse-ld=lld -O2 \
+            -Wl,-platform_version -Wl,ios -Wl,16.0 -Wl,16.0 \
+            -o out/libk90test.dylib tweak/Tweak.c
+          file out/libk90test.dylib
           ls -l out
+
       - name: Package
         run: |
-          cd out && zip -q k90test.zip libk90test.dylib
+          cd out && zip -q k90test.zip libk90test.dylib && ls -l
+
       - uses: actions/upload-artifact@v4
         with:
           name: k90test
