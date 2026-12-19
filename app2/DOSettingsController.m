@@ -61,17 +61,17 @@
     BOOL ellekit = [[NSFileManager defaultManager] fileExistsAtPath:@"/var/jb/usr/lib/libellekit.dylib"];
     UIImageSymbolConfiguration *iconConfig = [DOGlobalAppearance smallIconImageConfiguration];
 
-    NSString *tweakTitle = _loaded ? [NSString stringWithFormat:@"Tweaks · %lu enabled", (unsigned long)tweakOn]
-                                   : @"Tweaks";
-    NSString *appTitle = _loaded ? [NSString stringWithFormat:@"App Injection · %lu/%lu", (unsigned long)injected, (unsigned long)[_apps count]]
-                                 : @"App Injection";
+    NSString *tweakTitle = _loaded ? [NSString stringWithFormat:@"插件 · %lu 个已启用", (unsigned long)tweakOn]
+                                   : @"插件";
+    NSString *appTitle = _loaded ? [NSString stringWithFormat:@"App 注入 · %lu/%lu", (unsigned long)injected, (unsigned long)[_apps count]]
+                                 : @"App 注入";
 
     [self addSectionWithActions:@[
-        [UIAction actionWithTitle:jailbroken ? @"Jailbreak · Active" : @"Jailbreak · Inactive"
+        [UIAction actionWithTitle:jailbroken ? @"越狱 · 已生效" : @"越狱 · 未生效"
                             image:[UIImage systemImageNamed:@"checkmark.seal.fill" withConfiguration:iconConfig]
                        identifier:@"status-jailbreak"
                           handler:nil],
-        [UIAction actionWithTitle:ellekit ? @"ElleKit · Installed" : @"ElleKit · Missing"
+        [UIAction actionWithTitle:ellekit ? @"ElleKit · 已安装" : @"ElleKit · 未安装"
                             image:[UIImage systemImageNamed:@"shippingbox.fill" withConfiguration:iconConfig]
                        identifier:@"status-ellekit"
                           handler:nil],
@@ -90,7 +90,7 @@
                           handler:^(__kindof UIAction * _Nonnull action) {
             [weakSelf.navigationController pushViewController:[[AppsViewController alloc] init] animated:YES];
         }],
-        [UIAction actionWithTitle:@"Logs"
+        [UIAction actionWithTitle:@"日志"
                             image:[UIImage systemImageNamed:@"text.alignleft" withConfiguration:iconConfig]
                        identifier:@"logs"
                           handler:^(__kindof UIAction * _Nonnull action) {
@@ -99,36 +99,36 @@
     ]];
 
     [self addSectionWithActions:@[
-        [UIAction actionWithTitle:@"Rescan & Inject Apps"
+        [UIAction actionWithTitle:@"重新扫描并注入"
                             image:[UIImage systemImageNamed:@"arrow.triangle.2.circlepath" withConfiguration:iconConfig]
                        identifier:@"rescan"
                           handler:^(__kindof UIAction * _Nonnull action) {
-            [weakSelf runCommand:@"/var/jb/usr/bin/k90tweak-update" title:@"Rescan & Inject"];
+            [weakSelf runCommand:@"/var/jb/usr/bin/k90tweak-update" title:@"重新扫描并注入"];
         }],
         [UIAction actionWithTitle:DOLocalizedString(@"Menu_Restart_SpringBoard_Title")
                             image:[UIImage systemImageNamed:@"arrow.clockwise" withConfiguration:iconConfig]
                        identifier:@"respring"
                           handler:^(__kindof UIAction * _Nonnull action) {
-            [weakSelf runCommand:@"/var/jb/usr/bin/sbreload" title:@"Restart SpringBoard"];
+            [weakSelf runCommand:@"/var/jb/usr/bin/sbreload" title:@"重启桌面"];
         }],
-        [UIAction actionWithTitle:@"Repair APT Permissions"
+        [UIAction actionWithTitle:@"修复 APT 权限"
                             image:[UIImage systemImageNamed:@"wrench.and.screwdriver.fill" withConfiguration:iconConfig]
                        identifier:@"repair-apt"
                           handler:^(__kindof UIAction * _Nonnull action) {
             [weakSelf runCommand:@"for d in /var/jb/var/lib/apt/sileolists /var/jb/var/lib/apt/lists /var/jb/var/cache/apt; do [ -d \"$d\" ] || continue; chown -R 501:501 \"$d\"; chmod 777 \"$d\"; done"
-                           title:@"Repair APT Permissions"];
+                           title:@"修复 APT 权限"];
         }],
-        [UIAction actionWithTitle:@"Clear Logs"
+        [UIAction actionWithTitle:@"清空日志"
                             image:[UIImage systemImageNamed:@"trash.fill" withConfiguration:iconConfig]
                        identifier:@"clear-logs"
                           handler:^(__kindof UIAction * _Nonnull action) {
             [weakSelf runCommand:@": > /var/jb/var/log/k90tweak.log; : > /var/jb/var/tmp/k90hook.log; : > /var/jb/var/tmp/k90test.log"
-                           title:@"Clear Logs"];
+                           title:@"清空日志"];
         }],
     ]];
 
     [self addSectionWithActions:@[
-        [UIAction actionWithTitle:@"Version 3.0.0" image:[UIImage systemImageNamed:@"info.circle.fill" withConfiguration:iconConfig] identifier:@"status-version" handler:nil],
+        [UIAction actionWithTitle:@"版本 3.0.0" image:[UIImage systemImageNamed:@"info.circle.fill" withConfiguration:iconConfig] identifier:@"status-version" handler:nil],
         [UIAction actionWithTitle:@"REDMI K90 · iOS 26.6.2" image:[UIImage systemImageNamed:@"iphone.gen3" withConfiguration:iconConfig] identifier:@"status-device" handler:nil],
     ]];
 }
@@ -154,7 +154,7 @@
 - (void)runCommand:(NSString *)command title:(NSString *)title
 {
     UIAlertController *hud = [UIAlertController alertControllerWithTitle:title
-                                                                 message:@"Running…"
+                                                                 message:@"正在执行…"
                                                           preferredStyle:UIAlertControllerStyleAlert];
     [self presentViewController:hud animated:YES completion:nil];
 
@@ -165,8 +165,8 @@
         NSString *text = [reply[@"out"] length] ? reply[@"out"] : reply[@"err"];
         dispatch_async(dispatch_get_main_queue(), ^{
             [hud dismissViewControllerAnimated:YES completion:^{
-                NSString *heading = status == 0 ? [NSString stringWithFormat:@"%@ Done", title]
-                                                : [NSString stringWithFormat:@"%@ Failed (status=%d)", title, status];
+                NSString *heading = status == 0 ? [NSString stringWithFormat:@"%@ 完成", title]
+                                                : [NSString stringWithFormat:@"%@ 失败 (status=%d)", title, status];
                 [weakSelf showText:heading body:text];
                 [weakSelf loadData];
             }];
@@ -179,9 +179,9 @@
     if ([body length] > 900)
         body = [[body substringToIndex:900] stringByAppendingString:@"\n…"];
     UIAlertController *alert = [UIAlertController alertControllerWithTitle:title
-                                                                   message:[body length] ? body : @"No output"
+                                                                   message:[body length] ? body : @"没有输出"
                                                             preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"好" style:UIAlertActionStyleDefault handler:nil]];
     [self presentViewController:alert animated:YES completion:nil];
 }
 
