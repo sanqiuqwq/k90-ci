@@ -44,8 +44,11 @@ static UIImage *DOResizedImage(UIImage *image, CGSize size)
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         NSArray *tweaks = [[K90 shared] tweaks];
         dispatch_async(dispatch_get_main_queue(), ^{
-            weakSelf->_tweaks = tweaks;
-            [weakSelf rebuildContent];
+            TweaksViewController *strongSelf = weakSelf;
+            if (!strongSelf)
+                return;
+            strongSelf->_tweaks = tweaks;
+            [strongSelf rebuildContent];
         });
     });
 }
@@ -133,8 +136,11 @@ static UIImage *DOResizedImage(UIImage *image, CGSize size)
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         NSArray *apps = [[K90 shared] apps];
         dispatch_async(dispatch_get_main_queue(), ^{
-            weakSelf->_apps = apps;
-            [weakSelf rebuildContent];
+            AppsViewController *strongSelf = weakSelf;
+            if (!strongSelf)
+                return;
+            strongSelf->_apps = apps;
+            [strongSelf rebuildContent];
         });
     });
 }
@@ -156,9 +162,12 @@ static UIImage *DOResizedImage(UIImage *image, CGSize size)
             icon = [UIImage systemImageNamed:injected ? @"checkmark.circle.fill" : @"circle" withConfiguration:iconConfig];
 
         [actions addObject:[UIAction actionWithTitle:app[@"name"] image:icon identifier:app[@"bundle"] handler:^(__kindof UIAction * _Nonnull action) {
-            if ([weakSelf->_busy containsObject:app[@"bundle"]])
+            AppsViewController *strongSelf = weakSelf;
+            if (!strongSelf)
                 return;
-            [weakSelf setApp:app enabled:!injected];
+            if ([strongSelf->_busy containsObject:app[@"bundle"]])
+                return;
+            [strongSelf setApp:app enabled:!injected];
         }]];
     }
 
@@ -190,16 +199,19 @@ static UIImage *DOResizedImage(UIImage *image, CGSize size)
         NSDictionary *reply = [[K90 shared] request:command timeout:60.0];
         int status = [reply[@"status"] intValue];
         dispatch_async(dispatch_get_main_queue(), ^{
-            [weakSelf->_busy removeObject:bundle];
+            AppsViewController *strongSelf = weakSelf;
+            if (!strongSelf)
+                return;
+            [strongSelf->_busy removeObject:bundle];
             if (status != 0) {
                 NSString *text = [reply[@"err"] length] ? reply[@"err"] : reply[@"out"];
                 UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"App Injection"
                                                                                message:text ?: @""
                                                                         preferredStyle:UIAlertControllerStyleAlert];
                 [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
-                [weakSelf presentViewController:alert animated:YES completion:nil];
+                [strongSelf presentViewController:alert animated:YES completion:nil];
             }
-            [weakSelf loadApps];
+            [strongSelf loadApps];
         });
     });
 }
