@@ -26,7 +26,7 @@ jobs:
         run: |
           set -x
           mkdir -p out
-          SDK=$(ls -d sdks/iPhoneOS*.sdk | tail -1)
+          SDK=$(ls -d sdks/iPhoneOS*.sdk | sort -V | tail -1)
           echo "SDK=$SDK" | tee out/build.log
           {
             clang -target arm64-apple-ios16.0 -isysroot "$SDK" \
