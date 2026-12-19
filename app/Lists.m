@@ -70,33 +70,33 @@ static BOOL DPNameIsSafe(NSString *name)
     NSDictionary *tweak = _tweaks[indexPath.row];
     BOOL enabled = [tweak[@"enabled"] boolValue];
     cell.textLabel.text = tweak[@"name"];
-    cell.detailTextLabel.text = [NSString stringWithFormat:@"%@ · %@", tweak[@"filter"], enabled ? @"已启用" : @"已停用"];
-    cell.detailTextLabel.textColor = enabled ? DPDimColor() : DPHexColor(0x8A8A99);
-    cell.selectionStyle = UITableViewCellSelectionStyleNone;
+    cell.detailTextLabel.text = tweak[@"filter"];
+    cell.detailTextLabel.textColor = enabled ? DPDimColor() : DPHexColor(0x7A7A88);
+    cell.selectionStyle = UITableViewCellSelectionStyleDefault;
 
     UISwitch *toggle = [[UISwitch alloc] initWithFrame:CGRectZero];
     toggle.onTintColor = DPPurple();
     toggle.on = enabled;
-    toggle.tag = indexPath.row;
-    [toggle addTarget:self action:@selector(toggleTweak:) forControlEvents:UIControlEventValueChanged];
+    toggle.userInteractionEnabled = NO;
     cell.accessoryView = toggle;
     return cell;
 }
 
-- (void)toggleTweak:(UISwitch *)sender
+- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    NSInteger index = sender.tag;
-    if (index < 0 || index >= (NSInteger)[_tweaks count])
+    [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    if (indexPath.row >= (NSInteger)[_tweaks count])
         return;
-    NSDictionary *tweak = _tweaks[index];
-    NSString *name = tweak[@"name"];
-    BOOL enable = sender.on;
+    NSDictionary *tweak = _tweaks[indexPath.row];
+    [self setTweakNamed:tweak[@"name"] enabled:![tweak[@"enabled"] boolValue]];
+}
+
+- (void)setTweakNamed:(NSString *)name enabled:(BOOL)enable
+{
     if (!DPNameIsSafe(name)) {
-        sender.on = !enable;
         [self showMessage:@"名称包含不支持的字符，无法移动文件。"];
         return;
     }
-    sender.enabled = NO;
     NSString *command = nil;
     if (enable) {
         command = [NSString stringWithFormat:
@@ -112,11 +112,9 @@ static BOOL DPNameIsSafe(NSString *name)
         int status = [reply[@"status"] intValue];
         dispatch_async(dispatch_get_main_queue(), ^{
             if (status != 0) {
-                sender.on = !enable;
                 NSString *text = [reply[@"err"] length] ? reply[@"err"] : reply[@"out"];
                 [self showMessage:[NSString stringWithFormat:@"操作失败 (status=%d)\n%@", status, text ?: @""]];
             }
-            sender.enabled = YES;
             [self loadTweaks];
         });
     });
@@ -218,28 +216,31 @@ static BOOL DPNameIsSafe(NSString *name)
     UISwitch *toggle = [[UISwitch alloc] initWithFrame:CGRectZero];
     toggle.onTintColor = DPPurple();
     toggle.on = injected;
-    toggle.tag = indexPath.row;
-    toggle.enabled = ![_busy containsObject:app[@"bundle"]];
-    [toggle addTarget:self action:@selector(toggleApp:) forControlEvents:UIControlEventValueChanged];
+    toggle.userInteractionEnabled = NO;
     cell.accessoryView = toggle;
     return cell;
 }
 
-- (void)toggleApp:(UISwitch *)sender
+- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    NSInteger index = sender.tag;
-    if (index < 0 || index >= (NSInteger)[_apps count])
+    [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    if (indexPath.row >= (NSInteger)[_apps count])
         return;
-    NSDictionary *app = _apps[index];
-    BOOL inject = sender.on;
+    NSDictionary *app = _apps[indexPath.row];
+    if ([_busy containsObject:app[@"bundle"]])
+        return;
+    [self setApp:app enabled:![app[@"injected"] boolValue]];
+}
+
+- (void)setApp:(NSDictionary *)app enabled:(BOOL)inject
+{
     NSString *binary = app[@"binary"];
     NSString *bundle = app[@"bundle"];
     if (!DPNameIsSafe(binary) || !DPNameIsSafe(bundle) || !DPNameIsSafe(app[@"exe"])) {
-        sender.on = !inject;
         return;
     }
-    sender.enabled = NO;
     [_busy addObject:bundle];
+    [self.tableView reloadData];
 
     NSString *command = nil;
     if (inject) {
@@ -258,15 +259,13 @@ static BOOL DPNameIsSafe(NSString *name)
         dispatch_async(dispatch_get_main_queue(), ^{
             [self->_busy removeObject:bundle];
             if (status != 0) {
-                sender.on = !inject;
                 NSString *text = [reply[@"err"] length] ? reply[@"err"] : reply[@"out"];
-                UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"注入失败"
+                UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"操作失败"
                                                                                message:text ?: @""
                                                                         preferredStyle:UIAlertControllerStyleAlert];
                 [alert addAction:[UIAlertAction actionWithTitle:@"好" style:UIAlertActionStyleDefault handler:nil]];
                 [self presentViewController:alert animated:YES completion:nil];
             }
-            sender.enabled = YES;
             [self loadApps];
         });
     });
